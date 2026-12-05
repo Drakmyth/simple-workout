@@ -12,8 +12,8 @@ func TestSeededExerciseCatalog(t *testing.T) {
 	if err != nil {
 		t.Fatalf("exercises() error = %v", err)
 	}
-	if len(exercises) != 10 {
-		t.Fatalf("exercise count = %d, want 10", len(exercises))
+	if len(exercises) != 11 {
+		t.Fatalf("exercise count = %d, want 11", len(exercises))
 	}
 	for _, exercise := range exercises {
 		if len(exercise.Images) != 2 {
@@ -45,6 +45,19 @@ func TestSeededExerciseCatalog(t *testing.T) {
 	for position, step := range bridge.Steps {
 		if step == "" {
 			t.Errorf("glute bridge step %d is empty", position)
+		}
+	}
+
+	calfRaise, err := application.store.exercise("single-leg-calf-raise")
+	if err != nil {
+		t.Fatalf("exercise(single-leg-calf-raise) error = %v", err)
+	}
+	if calfRaise.Name != "Single-leg calf raise" || len(calfRaise.Steps) != 3 || calfRaise.Notes == "" {
+		t.Fatalf("single-leg calf raise = %+v", calfRaise)
+	}
+	for position, step := range calfRaise.Steps {
+		if step == "" {
+			t.Errorf("single-leg calf raise step %d is empty", position)
 		}
 	}
 	if _, err := application.store.exercise("missing"); !isNotFound(err) {
