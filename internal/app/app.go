@@ -58,6 +58,7 @@ func New(ctx context.Context, config Config) (*App, error) {
 	mux.HandleFunc("POST /exercises/image-variant", application.updateGuideVariant)
 	mux.HandleFunc("GET /workouts", application.workoutList)
 	mux.HandleFunc("GET /workouts/{id}/edit", application.workoutEdit)
+	mux.HandleFunc("POST /workouts/{id}/edit", application.workoutEditPost)
 	mux.HandleFunc("POST /workouts/{id}/rename", application.workoutRename)
 	mux.HandleFunc("POST /workouts/{id}/exercises", application.workoutExerciseAdd)
 	mux.HandleFunc("POST /workouts/{id}/exercises/{position}/update", application.workoutExerciseUpdate)

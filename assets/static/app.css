@@ -219,7 +219,7 @@ select {
   gap: 1rem;
 }
 
-.workout-card, .workout-item, .rename-form, .add-exercise {
+.workout-card, .workout-item, .workout-name, .add-exercise {
   padding: 1.25rem;
   background: #fff;
   border: 1px solid #dfe1e3;
@@ -233,9 +233,9 @@ select {
 .workout-card-actions a:not(.primary-action) { color: #8f1d25; font-weight: 700; }
 
 .workout-edit { max-width: 48rem; }
-.workout-edit > h1 { margin: 1.75rem 0 1rem; font-size: 1.7rem; }
-.rename-form, .add-exercise { margin-top: 1rem; }
-.rename-form label, .add-exercise > label, .target-form label {
+.workout-draft > h1 { margin: 1.75rem 0 1rem; font-size: 1.7rem; }
+.workout-name, .add-exercise { margin-top: 1rem; }
+.workout-name label, .add-exercise > label, .target-fields label {
   display: block;
   color: #4b4f54;
   font-size: 0.85rem;
@@ -253,23 +253,22 @@ input {
   border-radius: 0.45rem;
 }
 
-.rename-form .form-row, .add-exercise .form-row { margin-top: 0.4rem; }
-.target-form {
+.workout-name input, .add-exercise .form-row { margin-top: 0.4rem; }
+.target-fields {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0.75rem;
   margin-top: 1rem;
 }
-.target-form input { margin-top: 0.35rem; }
-.target-form button { grid-column: 1 / -1; }
+.target-fields input { margin-top: 0.35rem; }
 .item-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
+.workout-save-actions { display: flex; align-items: center; gap: 1rem; margin-top: 1.5rem; }
+.workout-save-actions a { color: #8f1d25; font-weight: 700; }
 button.secondary { color: #4b4f54; background: #fff; border-color: #bfc3c7; }
 button.danger { color: #8f1d25; background: #fff; border-color: #d8aeb1; }
 
 @media (min-width: 42rem) {
   .workout-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .target-form { grid-template-columns: repeat(3, minmax(0, 1fr)) auto; align-items: end; }
-  .target-form button { grid-column: auto; }
 }
 
 .playback-setup { max-width: 42rem; }
