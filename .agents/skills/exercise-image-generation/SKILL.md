@@ -12,8 +12,8 @@ Read `references/style-guide.md` and `references/review-checklist.md` before pre
 
 1. Read the exercise definition in the application catalog and confirm the technically correct start and finish positions.
 2. Select the canonical model reference from `tools/exercise-images/models/`.
-3. Prepare one generation prompt using the application guidance and requirements in the style guide.
-4. Ask the user to generate the image externally and save it as `reference/exercises/<slug>-<variant>.png`.
+3. Prepare a separate generation prompt for each model variant using the application guidance and requirements in the style guide. Write for a chat-based image generator: refer to the canonical model as the attached image, never imply that the generator can access repository paths.
+4. Ask the user to attach the corresponding canonical model image and generate each variant in a separate request. Have them save each result as `reference/exercises/<slug>-<variant>.png`.
 5. Inspect the result against every item in the review checklist. Reject technically incorrect form, anatomy, equipment, or framing even when the image looks polished.
 6. Run `tools/exercise-images/process.sh` to validate and convert approved source images.
 7. Inspect the generated WebP assets under `assets/static/images/exercises/`.

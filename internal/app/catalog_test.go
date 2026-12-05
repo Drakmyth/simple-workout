@@ -12,8 +12,8 @@ func TestSeededExerciseCatalog(t *testing.T) {
 	if err != nil {
 		t.Fatalf("exercises() error = %v", err)
 	}
-	if len(exercises) != 9 {
-		t.Fatalf("exercise count = %d, want 9", len(exercises))
+	if len(exercises) != 10 {
+		t.Fatalf("exercise count = %d, want 10", len(exercises))
 	}
 	for _, exercise := range exercises {
 		if len(exercise.Images) != 2 {
@@ -30,6 +30,22 @@ func TestSeededExerciseCatalog(t *testing.T) {
 	}
 	if deadBug.Name != "Dead bug" || len(deadBug.Steps) != 3 {
 		t.Fatalf("dead bug = (%q, %d steps), want (Dead bug, 3 steps)", deadBug.Name, len(deadBug.Steps))
+	}
+
+	bridge, err := application.store.exercise("glute-bridge")
+	if err != nil {
+		t.Fatalf("exercise(glute-bridge) error = %v", err)
+	}
+	if bridge.Name != "Glute bridge" || len(bridge.Steps) != 3 {
+		t.Fatalf("glute bridge = (%q, %d steps), want (Glute bridge, 3 steps)", bridge.Name, len(bridge.Steps))
+	}
+	if bridge.Notes == "" {
+		t.Fatal("glute bridge notes are empty")
+	}
+	for position, step := range bridge.Steps {
+		if step == "" {
+			t.Errorf("glute bridge step %d is empty", position)
+		}
 	}
 	if _, err := application.store.exercise("missing"); !isNotFound(err) {
 		t.Fatalf("exercise(missing) error = %v, want sql.ErrNoRows", err)

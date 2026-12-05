@@ -17,8 +17,9 @@ func TestExerciseListDefaultsToMale(t *testing.T) {
 		t.Fatalf("status = %d, want %d", response.Code, http.StatusOK)
 	}
 	body := response.Body.String()
-	if !strings.Contains(body, "Goblet squat") || !strings.Contains(body, "goblet-squat-male.webp") {
-		t.Fatal("catalog did not contain the seeded exercise and default male image")
+	if !strings.Contains(body, "Goblet squat") || !strings.Contains(body, "goblet-squat-male.webp") ||
+		!strings.Contains(body, "Glute bridge") || !strings.Contains(body, "glute-bridge-male.webp") {
+		t.Fatal("catalog did not contain the seeded exercises and default male images")
 	}
 }
 

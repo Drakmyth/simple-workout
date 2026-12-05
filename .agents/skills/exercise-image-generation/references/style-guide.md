@@ -28,12 +28,19 @@ The application presents the optimized composite directly on portrait mobile scr
 
 Use the canonical `male.png` or `female.png` reference sheet. Preserve recognizable identity, hair, body proportions, clothing, and shoes. Different exercises may use different camera angles when needed to explain form.
 
+## Prompt delivery
+
+- Prepare one prompt and generation request per model variant. Do not request male and female outputs together.
+- Assume the prompt will be pasted into a chat-based image generator with the canonical model image attached.
+- Refer to it as the attached male or female model image; do not mention repository paths or imply that the generator can access local files.
+- Ask the user to verify the downloaded PNG dimensions because chat generators may not honor the requested canvas size reliably.
+
 ## Prompt contents
 
 Every prompt must state:
 
 - Exercise name and intended beginner variation
-- Canonical model reference and variant
+- Attached canonical model reference and variant
 - Exact start position
 - Exact finish position
 - Critical alignment and safety cues visible in the image
