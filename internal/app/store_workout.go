@@ -42,7 +42,7 @@ func (s *Store) workout(id int64) (Workout, error) {
 }
 
 func (s *Store) workoutExercises(id int64) ([]WorkoutExercise, error) {
-	rows, err := s.db.Query(`SELECT e.slug, e.name, we.sets, we.reps, we.weight
+	rows, err := s.db.Query(`SELECT e.id, e.slug, e.name, we.sets, we.reps, we.weight
 		FROM workout_exercises we JOIN exercises e ON e.id = we.exercise_id
 		WHERE we.workout_id = ? ORDER BY we.position`, id)
 	if err != nil {
@@ -53,7 +53,7 @@ func (s *Store) workoutExercises(id int64) ([]WorkoutExercise, error) {
 	for rows.Next() {
 		var exercise WorkoutExercise
 		var weight sql.NullFloat64
-		if err := rows.Scan(&exercise.Slug, &exercise.Name, &exercise.Sets, &exercise.Reps, &weight); err != nil {
+		if err := rows.Scan(&exercise.ExerciseID, &exercise.Slug, &exercise.Name, &exercise.Sets, &exercise.Reps, &weight); err != nil {
 			return nil, fmt.Errorf("scan workout exercise: %w", err)
 		}
 		if weight.Valid {
@@ -65,6 +65,46 @@ func (s *Store) workoutExercises(id int64) ([]WorkoutExercise, error) {
 		return nil, fmt.Errorf("read workout exercises: %w", err)
 	}
 	return exercises, nil
+}
+
+func (s *Store) saveWorkout(id int64, name string, exercises []WorkoutExerciseUpdate) error {
+	name = strings.TrimSpace(name)
+	if name == "" {
+		return fmt.Errorf("workout name is required")
+	}
+	for _, exercise := range exercises {
+		if exercise.ExerciseID < 1 || exercise.Sets < 1 || exercise.Reps < 1 || exercise.Weight != nil && *exercise.Weight < 0 {
+			return fmt.Errorf("invalid workout exercise values")
+		}
+	}
+	tx, err := s.db.Begin()
+	if err != nil {
+		return fmt.Errorf("begin workout save: %w", err)
+	}
+	rollback := func(err error) error {
+		_ = tx.Rollback()
+		return err
+	}
+	result, err := tx.Exec("UPDATE workouts SET name = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?", name, id)
+	if err != nil {
+		return rollback(fmt.Errorf("update workout: %w", err))
+	}
+	if err := requireChanged(result, "workout"); err != nil {
+		return rollback(err)
+	}
+	if _, err := tx.Exec("DELETE FROM workout_exercises WHERE workout_id = ?", id); err != nil {
+		return rollback(fmt.Errorf("replace workout exercises: %w", err))
+	}
+	for position, exercise := range exercises {
+		if _, err := tx.Exec(`INSERT INTO workout_exercises (workout_id, position, exercise_id, sets, reps, weight)
+			VALUES (?, ?, ?, ?, ?, ?)`, id, position, exercise.ExerciseID, exercise.Sets, exercise.Reps, exercise.Weight); err != nil {
+			return rollback(fmt.Errorf("insert workout exercise: %w", err))
+		}
+	}
+	if err := tx.Commit(); err != nil {
+		return fmt.Errorf("commit workout save: %w", err)
+	}
+	return nil
 }
 
 func (s *Store) renameWorkout(id int64, name string) error {

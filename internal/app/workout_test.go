@@ -51,6 +51,52 @@ func TestRenameAndUpdateWorkout(t *testing.T) {
 	}
 }
 
+func TestSaveWorkoutReplacesCompleteDraft(t *testing.T) {
+	application := newTestApp(t)
+	weight := 4.5
+	updates := []WorkoutExerciseUpdate{
+		{ExerciseID: 5, Sets: 3, Reps: 8, Weight: &weight},
+		{ExerciseID: 1, Sets: 2, Reps: 12},
+		{ExerciseID: 5, Sets: 1, Reps: 6},
+	}
+	if err := application.store.saveWorkout(1, "  Strength day  ", updates); err != nil {
+		t.Fatalf("saveWorkout() error = %v", err)
+	}
+	workout, err := application.store.workout(1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if workout.Name != "Strength day" || len(workout.Exercises) != 3 {
+		t.Fatalf("workout = %#v", workout)
+	}
+	if workout.Exercises[0].Slug != "dead-bug" || workout.Exercises[0].Weight == nil || *workout.Exercises[0].Weight != 4.5 ||
+		workout.Exercises[1].Slug != "goblet-squat" || workout.Exercises[2].Slug != "dead-bug" {
+		t.Fatalf("workout exercises = %#v", workout.Exercises)
+	}
+}
+
+func TestSaveWorkoutIsAtomic(t *testing.T) {
+	application := newTestApp(t)
+	before, err := application.store.workout(1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	updates := []WorkoutExerciseUpdate{{ExerciseID: 1, Sets: 2, Reps: 10}, {ExerciseID: 999, Sets: 2, Reps: 10}}
+	if err := application.store.saveWorkout(1, "Changed", updates); err == nil {
+		t.Fatal("saveWorkout() error = nil")
+	}
+	after, err := application.store.workout(1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if after.Name != before.Name || len(after.Exercises) != len(before.Exercises) || after.Exercises[0].Slug != before.Exercises[0].Slug {
+		t.Fatalf("workout changed after failed save: before=%#v after=%#v", before, after)
+	}
+	if err := application.store.saveWorkout(1, " ", nil); err == nil {
+		t.Fatal("saveWorkout(empty name) error = nil")
+	}
+}
+
 func TestAddMoveAndRemoveWorkoutExercise(t *testing.T) {
 	application := newTestApp(t)
 	if err := application.store.addWorkoutExercise(1, 9); err != nil {
