@@ -16,12 +16,13 @@ type PlaybackWorkout struct {
 }
 
 type PlaybackExercise struct {
-	Slug   string
-	Name   string
-	Notes  string
-	Steps  []string
-	Images map[string]ExerciseImage
-	Sets   int
-	Reps   int
-	Weight *float64
+	Slug        string
+	Name        string
+	Notes       string
+	RepsPerSide bool
+	Steps       []string
+	Images      map[string]ExerciseImage
+	Sets        int
+	Reps        int
+	Weight      *float64
 }

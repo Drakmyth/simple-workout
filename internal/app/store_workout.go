@@ -42,7 +42,7 @@ func (s *Store) workout(id int64) (Workout, error) {
 }
 
 func (s *Store) workoutExercises(id int64) ([]WorkoutExercise, error) {
-	rows, err := s.db.Query(`SELECT e.id, e.slug, e.name, we.sets, we.reps, we.weight
+	rows, err := s.db.Query(`SELECT e.id, e.slug, e.name, e.reps_per_side, we.sets, we.reps, we.weight
 		FROM workout_exercises we JOIN exercises e ON e.id = we.exercise_id
 		WHERE we.workout_id = ? ORDER BY we.position`, id)
 	if err != nil {
@@ -53,7 +53,7 @@ func (s *Store) workoutExercises(id int64) ([]WorkoutExercise, error) {
 	for rows.Next() {
 		var exercise WorkoutExercise
 		var weight sql.NullFloat64
-		if err := rows.Scan(&exercise.ExerciseID, &exercise.Slug, &exercise.Name, &exercise.Sets, &exercise.Reps, &weight); err != nil {
+		if err := rows.Scan(&exercise.ExerciseID, &exercise.Slug, &exercise.Name, &exercise.RepsPerSide, &exercise.Sets, &exercise.Reps, &weight); err != nil {
 			return nil, fmt.Errorf("scan workout exercise: %w", err)
 		}
 		if weight.Valid {

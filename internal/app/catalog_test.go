@@ -28,16 +28,16 @@ func TestSeededExerciseCatalog(t *testing.T) {
 	if err != nil {
 		t.Fatalf("exercise(dead-bug) error = %v", err)
 	}
-	if deadBug.Name != "Dead bug" || len(deadBug.Steps) != 3 {
-		t.Fatalf("dead bug = (%q, %d steps), want (Dead bug, 3 steps)", deadBug.Name, len(deadBug.Steps))
+	if deadBug.Name != "Dead bug" || len(deadBug.Steps) != 3 || !deadBug.RepsPerSide {
+		t.Fatalf("dead bug = %+v", deadBug)
 	}
 
 	bridge, err := application.store.exercise("glute-bridge")
 	if err != nil {
 		t.Fatalf("exercise(glute-bridge) error = %v", err)
 	}
-	if bridge.Name != "Glute bridge" || len(bridge.Steps) != 3 {
-		t.Fatalf("glute bridge = (%q, %d steps), want (Glute bridge, 3 steps)", bridge.Name, len(bridge.Steps))
+	if bridge.Name != "Glute bridge" || len(bridge.Steps) != 3 || bridge.RepsPerSide {
+		t.Fatalf("glute bridge = %+v", bridge)
 	}
 	if bridge.Notes == "" {
 		t.Fatal("glute bridge notes are empty")
@@ -52,7 +52,7 @@ func TestSeededExerciseCatalog(t *testing.T) {
 	if err != nil {
 		t.Fatalf("exercise(single-leg-calf-raise) error = %v", err)
 	}
-	if calfRaise.Name != "Single-leg calf raise" || len(calfRaise.Steps) != 3 || calfRaise.Notes == "" {
+	if calfRaise.Name != "Single-leg calf raise" || len(calfRaise.Steps) != 3 || calfRaise.Notes == "" || !calfRaise.RepsPerSide {
 		t.Fatalf("single-leg calf raise = %+v", calfRaise)
 	}
 	for position, step := range calfRaise.Steps {

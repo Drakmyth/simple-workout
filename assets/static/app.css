@@ -169,6 +169,7 @@ select {
   color: #62666b;
   line-height: 1.5;
 }
+.exercise-card .rep-mode, .detail-heading .rep-mode { color: #8f1d25; font-weight: 700; }
 
 .detail-page { max-width: 58rem; }
 

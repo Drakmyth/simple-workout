@@ -33,12 +33,12 @@ func TestRestPreviewRendering(t *testing.T) {
 		{"", "Bodyweight"}, {"0", "0 lb"}, {"22.5", "22.5 lb"},
 	} {
 		slide := playbackSlide{Kind: "rest", Unit: "lb", SetNumber: 2, RestSeconds: 30,
-			Exercise: playbackExerciseView{PlaybackExercise: PlaybackExercise{Name: "Curl", Sets: 3, Reps: 10}, Weight: test.weight}}
+			Exercise: playbackExerciseView{PlaybackExercise: PlaybackExercise{Name: "Curl", RepsPerSide: true, Sets: 3, Reps: 10}, Weight: test.weight}}
 		var body bytes.Buffer
 		if err := app.templates.ExecuteTemplate(&body, "playback-slide", slide); err != nil {
 			t.Fatal(err)
 		}
-		for _, want := range []string{"Up next: Curl", "Set 2 of 3", "10 reps", test.want} {
+		for _, want := range []string{"Up next: Curl", "Set 2 of 3", "10 reps per side", test.want} {
 			if !strings.Contains(body.String(), want) {
 				t.Fatalf("missing %q in %s", want, body.String())
 			}

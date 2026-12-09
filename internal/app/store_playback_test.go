@@ -18,6 +18,9 @@ func TestPlaybackWorkout(t *testing.T) {
 	if first.Images[imageMale].Path == "" || first.Images[imageFemale].Path == "" {
 		t.Fatal("playback exercise is missing an image variant")
 	}
+	if !workout.Exercises[4].RepsPerSide {
+		t.Fatal("dead bug playback reps are not marked per side")
+	}
 	if _, err := application.store.playbackWorkout(99); !isNotFound(err) {
 		t.Fatalf("playbackWorkout(99) error = %v, want not found", err)
 	}
