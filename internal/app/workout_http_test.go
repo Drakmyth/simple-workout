@@ -20,6 +20,9 @@ func TestWorkoutPages(t *testing.T) {
 		if response.Code != http.StatusOK || !strings.Contains(response.Body.String(), content) {
 			t.Fatalf("GET %s = (%d, %q), want content %q", path, response.Code, response.Body.String(), content)
 		}
+		if path == "/workouts/1/edit" && !strings.Contains(response.Body.String(), "Reps per side") {
+			t.Fatal("workout editor did not identify per-side reps")
+		}
 	}
 }
 

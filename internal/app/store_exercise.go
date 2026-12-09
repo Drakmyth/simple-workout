@@ -3,7 +3,7 @@ package app
 import "fmt"
 
 func (s *Store) exercises() ([]Exercise, error) {
-	rows, err := s.db.Query(`SELECT e.id, e.slug, e.name, e.notes, i.variant, i.path, i.alt_text
+	rows, err := s.db.Query(`SELECT e.id, e.slug, e.name, e.notes, e.reps_per_side, i.variant, i.path, i.alt_text
 		FROM exercises e JOIN exercise_images i ON i.exercise_id = e.id
 		ORDER BY e.name, i.variant`)
 	if err != nil {
@@ -16,12 +16,13 @@ func (s *Store) exercises() ([]Exercise, error) {
 	for rows.Next() {
 		var id int64
 		var slug, name, notes, variant string
+		var repsPerSide bool
 		var image ExerciseImage
-		if err := rows.Scan(&id, &slug, &name, &notes, &variant, &image.Path, &image.AltText); err != nil {
+		if err := rows.Scan(&id, &slug, &name, &notes, &repsPerSide, &variant, &image.Path, &image.AltText); err != nil {
 			return nil, fmt.Errorf("scan exercise: %w", err)
 		}
 		if current == nil || current.Slug != slug {
-			exercises = append(exercises, Exercise{ID: id, Slug: slug, Name: name, Notes: notes, Images: make(map[string]ExerciseImage, 2)})
+			exercises = append(exercises, Exercise{ID: id, Slug: slug, Name: name, Notes: notes, RepsPerSide: repsPerSide, Images: make(map[string]ExerciseImage, 2)})
 			current = &exercises[len(exercises)-1]
 		}
 		current.Images[variant] = image
@@ -35,8 +36,8 @@ func (s *Store) exercises() ([]Exercise, error) {
 func (s *Store) exercise(slug string) (Exercise, error) {
 	var exercise Exercise
 	var id int64
-	err := s.db.QueryRow("SELECT id, slug, name, notes FROM exercises WHERE slug = ?", slug).
-		Scan(&id, &exercise.Slug, &exercise.Name, &exercise.Notes)
+	err := s.db.QueryRow("SELECT id, slug, name, notes, reps_per_side FROM exercises WHERE slug = ?", slug).
+		Scan(&id, &exercise.Slug, &exercise.Name, &exercise.Notes, &exercise.RepsPerSide)
 	exercise.ID = id
 	if err != nil {
 		return Exercise{}, fmt.Errorf("query exercise: %w", err)

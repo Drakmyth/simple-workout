@@ -12,13 +12,14 @@ type workoutsPage struct {
 }
 
 type workoutExerciseView struct {
-	ExerciseID int64
-	Name       string
-	Sets       string
-	Reps       string
-	Weight     string
-	CanUp      bool
-	CanDown    bool
+	ExerciseID  int64
+	Name        string
+	RepsPerSide bool
+	Sets        string
+	Reps        string
+	Weight      string
+	CanUp       bool
+	CanDown     bool
 }
 
 type workoutEditPage struct {
@@ -68,7 +69,7 @@ func (a *App) workoutEdit(w http.ResponseWriter, r *http.Request) {
 		if exercise.Weight != nil {
 			weight = strconv.FormatFloat(*exercise.Weight, 'f', -1, 64)
 		}
-		items[position] = workoutExerciseView{ExerciseID: exercise.ExerciseID, Name: exercise.Name,
+		items[position] = workoutExerciseView{ExerciseID: exercise.ExerciseID, Name: exercise.Name, RepsPerSide: exercise.RepsPerSide,
 			Sets: strconv.Itoa(exercise.Sets), Reps: strconv.Itoa(exercise.Reps), Weight: weight,
 			CanUp: position > 0, CanDown: position < len(workout.Exercises)-1}
 	}
@@ -115,7 +116,7 @@ func (a *App) workoutEditPost(w http.ResponseWriter, r *http.Request) {
 			http.Error(w, "Invalid workout update", http.StatusBadRequest)
 			return
 		}
-		items = append(items, workoutExerciseView{ExerciseID: exercise.ID, Name: exercise.Name, Sets: "2", Reps: "10"})
+		items = append(items, workoutExerciseView{ExerciseID: exercise.ID, Name: exercise.Name, RepsPerSide: exercise.RepsPerSide, Sets: "2", Reps: "10"})
 	case strings.HasPrefix(action, "remove:"):
 		position, ok := draftPosition(action, "remove:", len(items))
 		if !ok {
@@ -172,7 +173,7 @@ func parseWorkoutDraft(r *http.Request, exercises []Exercise) ([]workoutExercise
 		if err != nil || !found {
 			return nil, fmt.Errorf("invalid exercise")
 		}
-		items[position] = workoutExerciseView{ExerciseID: exerciseID, Name: exercise.Name,
+		items[position] = workoutExerciseView{ExerciseID: exerciseID, Name: exercise.Name, RepsPerSide: exercise.RepsPerSide,
 			Sets: sets[position], Reps: reps[position], Weight: weights[position]}
 	}
 	return items, nil
