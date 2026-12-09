@@ -1,0 +1,22 @@
+{{define "account.html"}}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Account - Simple Workout</title><link rel="stylesheet" href="/static/app.css">
+</head>
+<body><main>
+  <h1>Account</h1>
+  {{if .SignedIn}}
+  <p>You are signed in.</p>
+  <form method="post" action="/account/sign-out"><button type="submit">Sign out</button></form>
+  {{else}}
+  {{if .Invalid}}<p role="alert">Invalid username or password.</p>{{end}}
+  <form method="post" action="/account/sign-in">
+    <label>Username <input name="username" autocomplete="username" maxlength="64" required></label>
+    <label>Password <input type="password" name="password" autocomplete="current-password" maxlength="1024" required></label>
+    <button type="submit">Sign in</button>
+  </form>
+  {{end}}
+  <p><a href="/">Home</a></p>
+</main></body>
+</html>{{end}}
