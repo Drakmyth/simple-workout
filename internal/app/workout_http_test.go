@@ -20,6 +20,9 @@ func TestWorkoutPages(t *testing.T) {
 		if response.Code != http.StatusOK || !strings.Contains(response.Body.String(), content) {
 			t.Fatalf("GET %s = (%d, %q), want content %q", path, response.Code, response.Body.String(), content)
 		}
+		if path == "/workouts/1/edit" && !strings.Contains(response.Body.String(), "Reps per side") {
+			t.Fatal("workout editor did not identify per-side reps")
+		}
 	}
 }
 
@@ -34,11 +37,13 @@ func TestWorkoutEditNotFound(t *testing.T) {
 
 func TestWorkoutDraftActionsDoNotPersist(t *testing.T) {
 	application := newTestApp(t)
-	form := workoutDraftForm("Draft name", []string{"1", "2"})
+	form := workoutDraftForm("Draft name", []string{"7", "2"})
+	form.Set("field_0_surface_height", "30")
 	form.Set("action", "move-down:0")
 	response := postWorkoutDraft(t, application, form)
 	body := response.Body.String()
-	if response.Code != http.StatusOK || strings.Index(body, "Dumbbell floor press") > strings.Index(body, "Goblet squat") {
+	if response.Code != http.StatusOK || strings.Index(body, "Dumbbell floor press") > strings.Index(body, "Incline push-up") ||
+		!strings.Contains(body, `value="30"`) {
 		t.Fatalf("move response = (%d, %q)", response.Code, body)
 	}
 	workout, err := application.store.workout(1)
@@ -55,19 +60,21 @@ func TestWorkoutDraftActionsDoNotPersist(t *testing.T) {
 
 	form = workoutDraftForm("Draft name", []string{"1", "2"})
 	form.Set("action", "add")
-	form.Set("add_exercise_id", "5")
+	form.Set("add_exercise_id", "7")
 	response = postWorkoutDraft(t, application, form)
-	if response.Code != http.StatusOK || strings.Count(response.Body.String(), `name="exercise_id"`) != 3 {
+	if response.Code != http.StatusOK || strings.Count(response.Body.String(), `name="exercise_id"`) != 3 ||
+		!strings.Contains(response.Body.String(), "Surface height (in)") {
 		t.Fatalf("add response = (%d, %q)", response.Code, response.Body.String())
 	}
 }
 
 func TestWorkoutDraftSavesAllChanges(t *testing.T) {
 	application := newTestApp(t)
-	form := workoutDraftForm("Day one", []string{"5", "1", "5"})
+	form := workoutDraftForm("Day one", []string{"5", "7", "5"})
 	form["sets"] = []string{"3", "2", "1"}
 	form["reps"] = []string{"8", "12", "6"}
 	form["weight"] = []string{"4.5", "", "0"}
+	form.Set("field_1_surface_height", "30")
 	form.Set("action", "save")
 	response := postWorkoutDraft(t, application, form)
 	if response.Code != http.StatusSeeOther || response.Header().Get("Location") != "/workouts" {
@@ -78,7 +85,8 @@ func TestWorkoutDraftSavesAllChanges(t *testing.T) {
 		t.Fatalf("saved workout = (%#v, %v)", workout, err)
 	}
 	if workout.Exercises[0].Slug != "dead-bug" || workout.Exercises[0].Sets != 3 ||
-		workout.Exercises[1].Slug != "goblet-squat" || workout.Exercises[2].Weight == nil || *workout.Exercises[2].Weight != 0 {
+		workout.Exercises[1].Slug != "incline-push-up" || workout.Exercises[1].Fields["surface_height"] != 30 ||
+		workout.Exercises[2].Weight == nil || *workout.Exercises[2].Weight != 0 {
 		t.Fatalf("saved exercises = %#v", workout.Exercises)
 	}
 }
@@ -95,6 +103,13 @@ func TestWorkoutDraftRejectsInvalidSaveAtomically(t *testing.T) {
 	workout, err := application.store.workout(1)
 	if err != nil || workout.Name != "Workout A" || len(workout.Exercises) != 5 {
 		t.Fatalf("stored workout changed = (%#v, %v)", workout, err)
+	}
+
+	form = workoutDraftForm("Changed", []string{"7"})
+	form.Set("field_0_surface_height", "-1")
+	form.Set("action", "save")
+	if response := postWorkoutDraft(t, application, form); response.Code != http.StatusBadRequest {
+		t.Fatalf("negative field status = %d, want %d", response.Code, http.StatusBadRequest)
 	}
 }
 

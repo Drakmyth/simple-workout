@@ -22,6 +22,7 @@
       <div>
         <p class="eyebrow">Exercise guide</p>
         <h1>{{.Exercise.Name}}</h1>
+        {{if .Exercise.RepsPerSide}}<p class="rep-mode">Reps are performed per side</p>{{end}}
       </div>
       <form class="preference" method="post" action="/exercises/image-variant" data-auto-submit>
         <input type="hidden" name="return_to" value="/exercises/{{.Exercise.Slug}}">

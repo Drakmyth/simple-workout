@@ -29,8 +29,9 @@ func TestExerciseDetailUsesGuideVariantCookie(t *testing.T) {
 	response := httptest.NewRecorder()
 	newTestApp(t).Handler().ServeHTTP(response, request)
 
-	if response.Code != http.StatusOK || !strings.Contains(response.Body.String(), "dead-bug-female.webp") {
-		t.Fatalf("detail response = (%d, %q), want female dead bug", response.Code, response.Body.String())
+	if response.Code != http.StatusOK || !strings.Contains(response.Body.String(), "dead-bug-female.webp") ||
+		!strings.Contains(response.Body.String(), "Reps are performed per side") {
+		t.Fatalf("detail response = (%d, %q), want female per-side dead bug", response.Code, response.Body.String())
 	}
 }
 

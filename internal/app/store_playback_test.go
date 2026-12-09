@@ -18,8 +18,25 @@ func TestPlaybackWorkout(t *testing.T) {
 	if first.Images[imageMale].Path == "" || first.Images[imageFemale].Path == "" {
 		t.Fatal("playback exercise is missing an image variant")
 	}
+	if !workout.Exercises[4].RepsPerSide {
+		t.Fatal("dead bug playback reps are not marked per side")
+	}
 	if _, err := application.store.playbackWorkout(99); !isNotFound(err) {
 		t.Fatalf("playbackWorkout(99) error = %v, want not found", err)
+	}
+}
+
+func TestPlaybackWorkoutExerciseFields(t *testing.T) {
+	application := newTestApp(t)
+	if _, err := application.store.db.Exec(`UPDATE workout_exercises SET fields = '{"surface_height":30}' WHERE workout_id = 2 AND position = 1`); err != nil {
+		t.Fatal(err)
+	}
+	workout, err := application.store.playbackWorkout(2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if workout.Exercises[1].Slug != "incline-push-up" || workout.Exercises[1].Fields["surface_height"] != 30 {
+		t.Fatalf("incline push-up = %+v", workout.Exercises[1])
 	}
 }
 

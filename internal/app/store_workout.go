@@ -2,6 +2,7 @@ package app
 
 import (
 	"database/sql"
+	"encoding/json"
 	"fmt"
 	"strings"
 )
@@ -42,7 +43,7 @@ func (s *Store) workout(id int64) (Workout, error) {
 }
 
 func (s *Store) workoutExercises(id int64) ([]WorkoutExercise, error) {
-	rows, err := s.db.Query(`SELECT e.id, e.slug, e.name, we.sets, we.reps, we.weight
+	rows, err := s.db.Query(`SELECT e.id, e.slug, e.name, e.reps_per_side, we.sets, we.reps, we.weight, we.fields
 		FROM workout_exercises we JOIN exercises e ON e.id = we.exercise_id
 		WHERE we.workout_id = ? ORDER BY we.position`, id)
 	if err != nil {
@@ -53,11 +54,15 @@ func (s *Store) workoutExercises(id int64) ([]WorkoutExercise, error) {
 	for rows.Next() {
 		var exercise WorkoutExercise
 		var weight sql.NullFloat64
-		if err := rows.Scan(&exercise.ExerciseID, &exercise.Slug, &exercise.Name, &exercise.Sets, &exercise.Reps, &weight); err != nil {
+		var fields string
+		if err := rows.Scan(&exercise.ExerciseID, &exercise.Slug, &exercise.Name, &exercise.RepsPerSide, &exercise.Sets, &exercise.Reps, &weight, &fields); err != nil {
 			return nil, fmt.Errorf("scan workout exercise: %w", err)
 		}
 		if weight.Valid {
 			exercise.Weight = &weight.Float64
+		}
+		if err := json.Unmarshal([]byte(fields), &exercise.Fields); err != nil {
+			return nil, fmt.Errorf("decode workout exercise fields: %w", err)
 		}
 		exercises = append(exercises, exercise)
 	}
@@ -75,6 +80,11 @@ func (s *Store) saveWorkout(id int64, name string, exercises []WorkoutExerciseUp
 	for _, exercise := range exercises {
 		if exercise.ExerciseID < 1 || exercise.Sets < 1 || exercise.Reps < 1 || exercise.Weight != nil && *exercise.Weight < 0 {
 			return fmt.Errorf("invalid workout exercise values")
+		}
+		for _, value := range exercise.Fields {
+			if value < 0 {
+				return fmt.Errorf("invalid workout exercise field")
+			}
 		}
 	}
 	tx, err := s.db.Begin()
@@ -96,8 +106,15 @@ func (s *Store) saveWorkout(id int64, name string, exercises []WorkoutExerciseUp
 		return rollback(fmt.Errorf("replace workout exercises: %w", err))
 	}
 	for position, exercise := range exercises {
-		if _, err := tx.Exec(`INSERT INTO workout_exercises (workout_id, position, exercise_id, sets, reps, weight)
-			VALUES (?, ?, ?, ?, ?, ?)`, id, position, exercise.ExerciseID, exercise.Sets, exercise.Reps, exercise.Weight); err != nil {
+		fields := []byte("{}")
+		if len(exercise.Fields) > 0 {
+			fields, err = json.Marshal(exercise.Fields)
+			if err != nil {
+				return rollback(fmt.Errorf("encode workout exercise fields: %w", err))
+			}
+		}
+		if _, err := tx.Exec(`INSERT INTO workout_exercises (workout_id, position, exercise_id, sets, reps, weight, fields)
+			VALUES (?, ?, ?, ?, ?, ?, ?)`, id, position, exercise.ExerciseID, exercise.Sets, exercise.Reps, exercise.Weight, string(fields)); err != nil {
 			return rollback(fmt.Errorf("insert workout exercise: %w", err))
 		}
 	}

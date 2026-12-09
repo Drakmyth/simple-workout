@@ -25,8 +25,9 @@
           <input name="exercise_id" type="hidden" value="{{.ExerciseID}}">
           <div class="target-fields">
             <label>Sets<input name="sets" type="number" min="1" value="{{.Sets}}" required></label>
-            <label>Reps<input name="reps" type="number" min="1" value="{{.Reps}}" required></label>
+            <label>{{if .RepsPerSide}}Reps per side{{else}}Reps{{end}}<input name="reps" type="number" min="1" value="{{.Reps}}" required></label>
             <label>Weight ({{$.Unit}})<input name="weight" type="number" min="0" step="any" value="{{.Weight}}" placeholder="Bodyweight"></label>
+            {{range .Fields}}<label>{{.Label}} ({{.Unit}})<input name="field_{{$position}}_{{.Key}}" type="number" min="0" step="any" value="{{.Value}}" placeholder="Optional"></label>{{end}}
           </div>
           <div class="item-actions">
             {{if .CanUp}}<button class="secondary" type="submit" name="action" value="move-up:{{$position}}" formnovalidate>Move up</button>{{end}}

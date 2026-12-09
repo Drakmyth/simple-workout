@@ -28,15 +28,16 @@
 
 {{define "playback-slide"}}{{if eq .Kind "set"}}
   <div class="playback-set-header"><p class="playback-progress">Set {{.CompletedSets}} of {{.TotalSets}}</p><p class="eyebrow">Set {{.SetNumber}} of {{.Exercise.Sets}}</p><h1>{{.Exercise.Name}}</h1>
-  <p class="set-target">{{.Exercise.Reps}} reps{{if .Exercise.Weight}} at {{.Exercise.Weight}} {{.Unit}}{{end}}</p>
+  <p class="set-target">{{.Exercise.Reps}} reps{{if .Exercise.RepsPerSide}} per side{{end}}{{if .Exercise.Weight}} at {{.Exercise.Weight}} {{.Unit}}{{end}}</p>
+  {{range .Exercise.Fields}}<p class="exercise-field">{{.Label}}: {{.Value}} {{.Unit}}</p>{{end}}
   <img class="playback-image" src="{{.Exercise.Image.Path}}" alt="{{.Exercise.Image.AltText}}" width="1536" height="1024"></div>
   <section class="card playback-guidance" tabindex="0" aria-label="Exercise guidance"><h2>Steps</h2><ol>{{range .Exercise.Steps}}<li>{{.}}</li>{{end}}</ol><h2>Keep in mind</h2><p>{{.Exercise.Notes}}</p></section>
-{{else}}<p class="playback-progress">{{.CompletedSets}} of {{.TotalSets}} sets complete</p><p class="eyebrow">Recover</p><h1>Rest</h1><p class="rest-duration" data-rest-timer data-rest-seconds="{{.RestSeconds}}" role="timer">{{.RestSeconds}} seconds</p><h2>Up next: {{.Exercise.Name}}</h2><p class="set-target">Set {{.SetNumber}} of {{.Exercise.Sets}} · {{.Exercise.Reps}} reps · {{if .Exercise.Weight}}{{.Exercise.Weight}} {{.Unit}}{{else}}Bodyweight{{end}}</p>{{end}}{{end}}
+{{else}}<p class="playback-progress">{{.CompletedSets}} of {{.TotalSets}} sets complete</p><p class="eyebrow">Recover</p><h1>Rest</h1><p class="rest-duration" data-rest-timer data-rest-seconds="{{.RestSeconds}}" role="timer">{{.RestSeconds}} seconds</p><h2>Up next: {{.Exercise.Name}}</h2><p class="set-target">Set {{.SetNumber}} of {{.Exercise.Sets}} · {{.Exercise.Reps}} reps{{if .Exercise.RepsPerSide}} per side{{end}} · {{if .Exercise.Weight}}{{.Exercise.Weight}} {{.Unit}}{{else}}Bodyweight{{end}}{{range .Exercise.Fields}} · {{.Label}}: {{.Value}} {{.Unit}}{{end}}</p>{{end}}{{end}}
 
 {{define "playback-complete"}}<p class="eyebrow">Workout complete</p><h1>Well done.</h1><p>You completed {{.Workout.Name}}.</p>{{if eq .WeightSaveStatus "done"}}<p>Working weights saved.</p>{{end}}{{end}}
 
-{{define "playback-summary"}}<p class="eyebrow">Workout summary</p><h1>{{.Workout.Name}}</h1><p>Workout targets used during playback.</p>{{range .Exercises}}<section class="card summary-exercise"><h2>{{.Name}}</h2><p>{{.Sets}} sets × {{.Reps}} reps · {{if .Weight}}{{.Weight}} {{$.Unit}}{{else}}Bodyweight{{end}}</p>{{if .Note}}<p class="performance-note-text">{{.Note}}</p>{{end}}</section>{{end}}<pre data-summary-text hidden>Workout: {{.Workout.Name}}{{range .Exercises}}
+{{define "playback-summary"}}<p class="eyebrow">Workout summary</p><h1>{{.Workout.Name}}</h1><p>Workout targets used during playback.</p>{{range .Exercises}}<section class="card summary-exercise"><h2>{{.Name}}</h2><p>{{.Sets}} sets × {{.Reps}} reps{{if .RepsPerSide}} per side{{end}} · {{if .Weight}}{{.Weight}} {{$.Unit}}{{else}}Bodyweight{{end}}{{range .Fields}} · {{.Label}}: {{.Value}} {{.Unit}}{{end}}</p>{{if .Note}}<p class="performance-note-text">{{.Note}}</p>{{end}}</section>{{end}}<pre data-summary-text hidden>Workout: {{.Workout.Name}}{{range .Exercises}}
 
 {{.Name}}
-{{.Sets}} sets × {{.Reps}} reps · {{if .Weight}}{{.Weight}} {{$.Unit}}{{else}}Bodyweight{{end}}{{if .Note}}
+{{.Sets}} sets × {{.Reps}} reps{{if .RepsPerSide}} per side{{end}} · {{if .Weight}}{{.Weight}} {{$.Unit}}{{else}}Bodyweight{{end}}{{range .Fields}} · {{.Label}}: {{.Value}} {{.Unit}}{{end}}{{if .Note}}
 Notes: {{.Note}}{{end}}{{end}}</pre><button type="button" data-copy-summary hidden>Copy summary</button><p data-copy-status role="status"></p><a class="primary-action" href="/workouts">Back to workouts</a>{{end}}

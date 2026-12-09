@@ -169,6 +169,7 @@ select {
   color: #62666b;
   line-height: 1.5;
 }
+.exercise-card .rep-mode, .detail-heading .rep-mode { color: #8f1d25; font-weight: 700; }
 
 .detail-page { max-width: 58rem; }
 
@@ -288,6 +289,7 @@ button.danger { color: #8f1d25; background: #fff; border-color: #d8aeb1; }
 .playback { width: min(100% - 2rem, 48rem); margin: 0 auto; padding: 1.25rem 0; }
 .playback-progress { margin: 0 0 1.5rem; color: #62666b; font-weight: 700; }
 .set-target { margin: 0.75rem 0 1rem; color: #8f1d25; font-size: 1.15rem; font-weight: 750; }
+.exercise-field { margin: -0.5rem 0 1rem; color: #4b4f54; font-weight: 700; }
 .playback-image { display: block; width: 100%; height: auto; border: 1px solid #dfe1e3; border-radius: 0.75rem; }
 .playback-guidance { margin-top: 1rem; padding: 1.25rem; }
 .playback.pinned-image { position: fixed; top: 0; left: 50%; transform: translateX(-50%); padding-bottom: 0; }

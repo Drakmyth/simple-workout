@@ -13,12 +13,14 @@ type Workout struct {
 }
 
 type WorkoutExercise struct {
-	ExerciseID int64
-	Slug       string
-	Name       string
-	Sets       int
-	Reps       int
-	Weight     *float64
+	ExerciseID  int64
+	Slug        string
+	Name        string
+	RepsPerSide bool
+	Sets        int
+	Reps        int
+	Weight      *float64
+	Fields      map[string]float64
 }
 
 type WorkoutExerciseUpdate struct {
@@ -26,4 +28,5 @@ type WorkoutExerciseUpdate struct {
 	Sets       int
 	Reps       int
 	Weight     *float64
+	Fields     map[string]float64
 }

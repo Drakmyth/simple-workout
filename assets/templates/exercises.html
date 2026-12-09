@@ -40,6 +40,7 @@
         <img src="{{.Image.Path}}" alt="{{.Image.AltText}}" width="1536" height="1024">
         <div>
           <h2>{{.Name}}</h2>
+          {{if .RepsPerSide}}<p class="rep-mode">Reps are per side</p>{{end}}
           <p>{{.Notes}}</p>
         </div>
       </a>

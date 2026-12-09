@@ -2,6 +2,7 @@ package app
 
 import (
 	"database/sql"
+	"encoding/json"
 	"fmt"
 )
 
@@ -10,7 +11,7 @@ func (s *Store) playbackWorkout(id int64) (PlaybackWorkout, error) {
 	if err := s.db.QueryRow("SELECT id, name FROM workouts WHERE id = ?", id).Scan(&workout.ID, &workout.Name); err != nil {
 		return PlaybackWorkout{}, fmt.Errorf("query playback workout: %w", err)
 	}
-	rows, err := s.db.Query(`SELECT e.id, e.slug, e.name, e.notes, we.sets, we.reps, we.weight,
+	rows, err := s.db.Query(`SELECT e.id, e.slug, e.name, e.notes, e.reps_per_side, we.sets, we.reps, we.weight, we.fields,
 		MAX(CASE WHEN i.variant = 'male' THEN i.path END),
 		MAX(CASE WHEN i.variant = 'male' THEN i.alt_text END),
 		MAX(CASE WHEN i.variant = 'female' THEN i.path END),
@@ -29,14 +30,18 @@ func (s *Store) playbackWorkout(id int64) (PlaybackWorkout, error) {
 		var exerciseID int64
 		var exercise PlaybackExercise
 		var weight sql.NullFloat64
+		var fields string
 		var male, female ExerciseImage
-		if err := rows.Scan(&exerciseID, &exercise.Slug, &exercise.Name, &exercise.Notes,
-			&exercise.Sets, &exercise.Reps, &weight,
+		if err := rows.Scan(&exerciseID, &exercise.Slug, &exercise.Name, &exercise.Notes, &exercise.RepsPerSide,
+			&exercise.Sets, &exercise.Reps, &weight, &fields,
 			&male.Path, &male.AltText, &female.Path, &female.AltText); err != nil {
 			return PlaybackWorkout{}, fmt.Errorf("scan playback exercise: %w", err)
 		}
 		if weight.Valid {
 			exercise.Weight = &weight.Float64
+		}
+		if err := json.Unmarshal([]byte(fields), &exercise.Fields); err != nil {
+			return PlaybackWorkout{}, fmt.Errorf("decode playback exercise fields: %w", err)
 		}
 		exercise.Images = map[string]ExerciseImage{imageMale: male, imageFemale: female}
 		exerciseIDs = append(exerciseIDs, exerciseID)
