@@ -77,12 +77,12 @@ func TestInitialSettings(t *testing.T) {
 
 func TestMigrationsAreRecordedAndIdempotent(t *testing.T) {
 	application := newTestApp(t)
-	assertMigrationCount(t, application, 11)
+	assertMigrationCount(t, application, 12)
 
 	if err := application.store.applyMigrations(context.Background()); err != nil {
 		t.Fatalf("applyMigrations() error = %v", err)
 	}
-	assertMigrationCount(t, application, 11)
+	assertMigrationCount(t, application, 12)
 }
 
 func assertMigrationCount(t *testing.T, application *App, want int) {
