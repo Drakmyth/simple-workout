@@ -11,13 +11,22 @@ type workoutsPage struct {
 	Workouts []WorkoutSummary
 }
 
+type workoutFieldView struct {
+	Key   string
+	Label string
+	Unit  string
+	Value string
+}
+
 type workoutExerciseView struct {
 	ExerciseID  int64
+	Slug        string
 	Name        string
 	RepsPerSide bool
 	Sets        string
 	Reps        string
 	Weight      string
+	Fields      []workoutFieldView
 	CanUp       bool
 	CanDown     bool
 }
@@ -69,9 +78,9 @@ func (a *App) workoutEdit(w http.ResponseWriter, r *http.Request) {
 		if exercise.Weight != nil {
 			weight = strconv.FormatFloat(*exercise.Weight, 'f', -1, 64)
 		}
-		items[position] = workoutExerciseView{ExerciseID: exercise.ExerciseID, Name: exercise.Name, RepsPerSide: exercise.RepsPerSide,
+		items[position] = workoutExerciseView{ExerciseID: exercise.ExerciseID, Slug: exercise.Slug, Name: exercise.Name, RepsPerSide: exercise.RepsPerSide,
 			Sets: strconv.Itoa(exercise.Sets), Reps: strconv.Itoa(exercise.Reps), Weight: weight,
-			CanUp: position > 0, CanDown: position < len(workout.Exercises)-1}
+			Fields: workoutFieldViews(exercise.Slug, exercise.Fields), CanUp: position > 0, CanDown: position < len(workout.Exercises)-1}
 	}
 	a.render(w, "workout-edit.html", workoutEditPage{WorkoutID: id, Name: workout.Name, Items: items, Exercises: exercises, Unit: unit})
 }
@@ -116,7 +125,8 @@ func (a *App) workoutEditPost(w http.ResponseWriter, r *http.Request) {
 			http.Error(w, "Invalid workout update", http.StatusBadRequest)
 			return
 		}
-		items = append(items, workoutExerciseView{ExerciseID: exercise.ID, Name: exercise.Name, RepsPerSide: exercise.RepsPerSide, Sets: "2", Reps: "10"})
+		items = append(items, workoutExerciseView{ExerciseID: exercise.ID, Slug: exercise.Slug, Name: exercise.Name, RepsPerSide: exercise.RepsPerSide,
+			Sets: "2", Reps: "10", Fields: workoutFieldViews(exercise.Slug, nil)})
 	case strings.HasPrefix(action, "remove:"):
 		position, ok := draftPosition(action, "remove:", len(items))
 		if !ok {
@@ -173,8 +183,13 @@ func parseWorkoutDraft(r *http.Request, exercises []Exercise) ([]workoutExercise
 		if err != nil || !found {
 			return nil, fmt.Errorf("invalid exercise")
 		}
-		items[position] = workoutExerciseView{ExerciseID: exerciseID, Name: exercise.Name, RepsPerSide: exercise.RepsPerSide,
-			Sets: sets[position], Reps: reps[position], Weight: weights[position]}
+		fields := make([]workoutFieldView, 0, len(fieldsForExercise(exercise.Slug)))
+		for _, definition := range fieldsForExercise(exercise.Slug) {
+			value := r.FormValue(fmt.Sprintf("field_%d_%s", position, definition.Key))
+			fields = append(fields, workoutFieldView{Key: definition.Key, Label: definition.Label, Unit: definition.Unit, Value: value})
+		}
+		items[position] = workoutExerciseView{ExerciseID: exerciseID, Slug: exercise.Slug, Name: exercise.Name, RepsPerSide: exercise.RepsPerSide,
+			Sets: sets[position], Reps: reps[position], Weight: weights[position], Fields: fields}
 	}
 	return items, nil
 }
@@ -198,9 +213,44 @@ func workoutUpdates(items []workoutExerciseView) ([]WorkoutExerciseUpdate, error
 			}
 			weight = &parsed
 		}
-		updates[position] = WorkoutExerciseUpdate{ExerciseID: item.ExerciseID, Sets: sets, Reps: reps, Weight: weight}
+		fields := make(map[string]float64)
+		for _, field := range item.Fields {
+			value, err := parseOptionalField(field.Value)
+			if err != nil {
+				return nil, err
+			}
+			if value != nil {
+				fields[field.Key] = *value
+			}
+		}
+		updates[position] = WorkoutExerciseUpdate{ExerciseID: item.ExerciseID, Sets: sets, Reps: reps, Weight: weight, Fields: fields}
 	}
 	return updates, nil
+}
+
+func workoutFieldViews(slug string, values map[string]float64) []workoutFieldView {
+	definitions := fieldsForExercise(slug)
+	fields := make([]workoutFieldView, 0, len(definitions))
+	for _, definition := range definitions {
+		value := ""
+		if stored, ok := values[definition.Key]; ok {
+			value = strconv.FormatFloat(stored, 'f', -1, 64)
+		}
+		fields = append(fields, workoutFieldView{Key: definition.Key, Label: definition.Label, Unit: definition.Unit, Value: value})
+	}
+	return fields
+}
+
+func parseOptionalField(value string) (*float64, error) {
+	value = strings.TrimSpace(value)
+	if value == "" {
+		return nil, nil
+	}
+	parsed, err := strconv.ParseFloat(value, 64)
+	if err != nil || parsed < 0 {
+		return nil, strconv.ErrSyntax
+	}
+	return &parsed, nil
 }
 
 func findExercise(exercises []Exercise, id int64) (Exercise, bool) {

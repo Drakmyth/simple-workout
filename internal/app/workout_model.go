@@ -20,6 +20,7 @@ type WorkoutExercise struct {
 	Sets        int
 	Reps        int
 	Weight      *float64
+	Fields      map[string]float64
 }
 
 type WorkoutExerciseUpdate struct {
@@ -27,4 +28,5 @@ type WorkoutExerciseUpdate struct {
 	Sets       int
 	Reps       int
 	Weight     *float64
+	Fields     map[string]float64
 }

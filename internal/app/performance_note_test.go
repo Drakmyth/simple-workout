@@ -89,7 +89,7 @@ func TestCopySummaryText(t *testing.T) {
 	app := newTestApp(t)
 	exercises := playbackExerciseViews([]PlaybackExercise{
 		{Name: "Curl", RepsPerSide: true, Sets: 2, Reps: 10},
-		{Name: "Squat", Sets: 3, Reps: 8},
+		{Slug: "incline-push-up", Name: "Incline push-up", Sets: 3, Reps: 8, Fields: map[string]float64{"surface_height": 30}},
 	})
 	exercises[1].Weight = "0"
 	exercises[1].Note = "Tough <but safe>\nGood finish"
@@ -104,7 +104,7 @@ func TestCopySummaryText(t *testing.T) {
 		t.Fatal("missing clipboard text")
 	}
 	text, _, _ = strings.Cut(text, "</pre>")
-	want := "Workout: Full body\n\nCurl\n2 sets × 10 reps per side · Bodyweight\n\nSquat\n3 sets × 8 reps · 0 lb\nNotes: Tough <but safe>\nGood finish"
+	want := "Workout: Full body\n\nCurl\n2 sets × 10 reps per side · Bodyweight\n\nIncline push-up\n3 sets × 8 reps · 0 lb · Surface height: 30 in\nNotes: Tough <but safe>\nGood finish"
 	if got := html.UnescapeString(text); got != want {
 		t.Fatalf("clipboard text = %q, want %q", got, want)
 	}

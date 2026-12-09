@@ -25,4 +25,5 @@ type PlaybackExercise struct {
 	Sets        int
 	Reps        int
 	Weight      *float64
+	Fields      map[string]float64
 }
