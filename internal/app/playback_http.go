@@ -6,6 +6,12 @@ import (
 	"strings"
 )
 
+type playbackFieldView struct {
+	Label string
+	Unit  string
+	Value string
+}
+
 type playbackExerciseView struct {
 	PlaybackExercise
 	Index   int
@@ -13,6 +19,7 @@ type playbackExerciseView struct {
 	Weight  string
 	Variant string
 	Image   ExerciseImage
+	Fields  []playbackFieldView
 }
 
 type playbackSetupPage struct {
@@ -197,7 +204,14 @@ func playbackExerciseViews(exercises []PlaybackExercise) []playbackExerciseView 
 		if exercise.Weight != nil {
 			weight = strconv.FormatFloat(*exercise.Weight, 'f', -1, 64)
 		}
-		views[index] = playbackExerciseView{PlaybackExercise: exercise, Weight: weight, Index: index}
+		fields := make([]playbackFieldView, 0, len(fieldsForExercise(exercise.Slug)))
+		for _, definition := range fieldsForExercise(exercise.Slug) {
+			if value, ok := exercise.Fields[definition.Key]; ok {
+				fields = append(fields, playbackFieldView{Label: definition.Label, Unit: definition.Unit,
+					Value: strconv.FormatFloat(value, 'f', -1, 64)})
+			}
+		}
+		views[index] = playbackExerciseView{PlaybackExercise: exercise, Weight: weight, Index: index, Fields: fields}
 	}
 	return views
 }

@@ -31,7 +31,7 @@ func TestSaveWorkoutReplacesCompleteDraft(t *testing.T) {
 	weight := 4.5
 	updates := []WorkoutExerciseUpdate{
 		{ExerciseID: 5, Sets: 3, Reps: 8, Weight: &weight},
-		{ExerciseID: 1, Sets: 2, Reps: 12},
+		{ExerciseID: 7, Sets: 2, Reps: 12, Fields: map[string]float64{"surface_height": 30}},
 		{ExerciseID: 5, Sets: 1, Reps: 6},
 	}
 	if err := application.store.saveWorkout(1, "  Strength day  ", updates); err != nil {
@@ -45,7 +45,7 @@ func TestSaveWorkoutReplacesCompleteDraft(t *testing.T) {
 		t.Fatalf("workout = %#v", workout)
 	}
 	if workout.Exercises[0].Slug != "dead-bug" || workout.Exercises[0].Weight == nil || *workout.Exercises[0].Weight != 4.5 ||
-		workout.Exercises[1].Slug != "goblet-squat" || workout.Exercises[2].Slug != "dead-bug" {
+		workout.Exercises[1].Slug != "incline-push-up" || workout.Exercises[1].Fields["surface_height"] != 30 || workout.Exercises[2].Slug != "dead-bug" {
 		t.Fatalf("workout exercises = %#v", workout.Exercises)
 	}
 }
@@ -69,5 +69,9 @@ func TestSaveWorkoutIsAtomic(t *testing.T) {
 	}
 	if err := application.store.saveWorkout(1, " ", nil); err == nil {
 		t.Fatal("saveWorkout(empty name) error = nil")
+	}
+	if err := application.store.saveWorkout(1, "Changed", []WorkoutExerciseUpdate{{ExerciseID: 7, Sets: 2, Reps: 10,
+		Fields: map[string]float64{"surface_height": -1}}}); err == nil {
+		t.Fatal("saveWorkout(negative field) error = nil")
 	}
 }

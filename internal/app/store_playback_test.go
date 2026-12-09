@@ -26,6 +26,20 @@ func TestPlaybackWorkout(t *testing.T) {
 	}
 }
 
+func TestPlaybackWorkoutExerciseFields(t *testing.T) {
+	application := newTestApp(t)
+	if _, err := application.store.db.Exec(`UPDATE workout_exercises SET fields = '{"surface_height":30}' WHERE workout_id = 2 AND position = 1`); err != nil {
+		t.Fatal(err)
+	}
+	workout, err := application.store.playbackWorkout(2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if workout.Exercises[1].Slug != "incline-push-up" || workout.Exercises[1].Fields["surface_height"] != 30 {
+		t.Fatalf("incline push-up = %+v", workout.Exercises[1])
+	}
+}
+
 func TestPlaybackSettings(t *testing.T) {
 	application := newTestApp(t)
 	settings, err := application.store.playbackSettings()
