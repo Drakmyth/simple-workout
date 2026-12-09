@@ -10,6 +10,7 @@ function setup({ seconds = 2, enabled = true, visible = true, denied = false, re
   let plays = 0;
   let stopped = false;
   const display = { dataset: { restSeconds: String(seconds) } };
+  const button = { textContent: "Next" };
   const audio = { play: () => {
     plays++;
     return denied ? Promise.reject(new Error("Blocked")) : Promise.resolve();
@@ -22,29 +23,36 @@ function setup({ seconds = 2, enabled = true, visible = true, denied = false, re
   };
   const document = {
     visibilityState: visible ? "visible" : "hidden",
-    querySelectorAll: () => [], querySelector: () => playback,
+    querySelectorAll: () => [],
+    querySelector: (selector) => selector === "[data-playback-action] button" ? button : playback,
   };
   vm.runInNewContext(script, {
     document, navigator: {}, window: {},
     setInterval: (callback) => { tick = callback; return 1; },
     clearInterval: () => { stopped = true; },
   });
-  return { tick: () => { if (!stopped) tick?.(); }, plays: () => plays, display, classes };
+  return { tick: () => { if (!stopped) tick?.(); }, plays: () => plays, display, button, classes };
 }
 
-test("rest countdown cue starts immediately and clears at zero even without sound", () => {
+test("rest countdown offers Skip until it reaches zero", () => {
   const state = setup({ enabled: false });
   assert.equal(state.classes.has("rest-counting"), true);
+  assert.equal(state.button.textContent, "Next (Skip)");
   state.tick();
   assert.equal(state.classes.has("rest-counting"), true);
+  assert.equal(state.button.textContent, "Next (Skip)");
   state.tick();
   assert.equal(state.classes.has("rest-counting"), false);
   assert.equal(state.display.textContent, "0 seconds");
+  assert.equal(state.button.textContent, "Next");
 });
 
-test("zero-length rests and non-rest screens do not get the countdown cue", () => {
-  assert.equal(setup({ seconds: 0 }).classes.has("rest-counting"), false);
-  assert.equal(setup({ rest: false }).classes.has("rest-counting"), false);
+test("zero-length rests and non-rest screens keep the normal Next label", () => {
+  for (const options of [{ seconds: 0 }, { rest: false }]) {
+    const state = setup(options);
+    assert.equal(state.classes.has("rest-counting"), false);
+    assert.equal(state.button.textContent, "Next");
+  }
 });
 
 test("plays once when a positive rest reaches zero, never before", () => {

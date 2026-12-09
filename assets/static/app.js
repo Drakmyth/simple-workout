@@ -101,6 +101,8 @@ if (playback) {
   if (display) {
     let remaining = Number(display.dataset.restSeconds);
     if (remaining > 0) {
+      const nextButton = document.querySelector("[data-playback-action] button");
+      if (nextButton) nextButton.textContent = "Next (Skip)";
       playback.classList.add("rest-counting");
       const timer = setInterval(() => {
         remaining -= 1;
@@ -108,6 +110,7 @@ if (playback) {
         if (remaining <= 0) {
           clearInterval(timer);
           playback.classList.remove("rest-counting");
+          if (nextButton) nextButton.textContent = "Next";
           if (document.visibilityState === "visible") {
             playback.querySelector("[data-rest-sound]")?.play().catch(() => {});
           }
